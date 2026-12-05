@@ -1,0 +1,43 @@
+# LeishBench — frozen parameters. Mirrors the protocol document.
+# Any change here must be recorded in reports/deviations.md with its date and reason.
+
+protocol_version: "1.0"
+protocol_frozen_on: null        # set to the freeze date (ISO) once the protocol is archived
+protocol_archive_url: null      # permanent identifier of the frozen protocol
+
+sources:
+  chembl:
+    # pinned at pull time by src/leishbench/pull_chembl.py -> data/raw/chembl_version.json
+    target_organism_substring: "Leishmania"
+    activity_types: ["IC50", "EC50", "XC50", "Potency", "Inhibition"]
+  pubchem_aids: [1063, 1258]
+
+standardize:
+  mw_min: 100.0
+  mw_max: 900.0
+  organic_elements: [H, B, C, N, O, F, Si, P, S, Cl, Br, I]
+  keep_metals: true             # protocol decision: metal/antimony compounds are KEPT and flagged
+  max_heavy_atoms_counterion: 5 # fragments at or below this size are treated as counterions
+  tautomer_canonicalize: true
+
+labels:
+  active_max_um: 10.0           # IC50/EC50 <= 10 uM  -> active
+  inactive_min_um: 25.0         # IC50/EC50 >= 25 uM  -> inactive
+  # 10 < x < 25 uM -> grey zone: excluded from T1-T3, kept for T4
+  percent_inhibition_active: 50.0
+  conflict_fold_threshold: 10.0 # > 10x spread between sources -> drop and log
+  tasks:
+    T1: {stage: intracellular_amastigote, readout: dose_response}
+    T2: {stage: promastigote,             readout: dose_response}
+    T3: {stage: any,                      readout: percent_inhibition}
+    T4: {stage: intracellular_amastigote, readout: regression}
+
+leakage:
+  fingerprint: {kind: ECFP4, radius: 2, n_bits: 2048}
+  novelty_tiers: [0.9, 0.7, 0.5]   # bin edges on max train-test Tanimoto
+
+splits:
+  seeds: [0, 1, 2, 3, 4]
+  ratios: {train: 0.8, valid: 0.1, test: 0.1}
+  regimes: [R, S, A]            # T (temporal) is deferred; see protocol section 6
+  min_actives_in_test: 30

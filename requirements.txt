@@ -1,0 +1,4 @@
+rdkit>=2024.3
+pandas>=2.0
+PyYAML>=6.0
+pytest>=8.0
