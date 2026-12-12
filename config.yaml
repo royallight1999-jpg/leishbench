@@ -2,8 +2,8 @@
 # Any change here must be recorded in reports/deviations.md with its date and reason.
 
 protocol_version: "1.0"
-protocol_frozen_on: null        # set to the freeze date (ISO) once the protocol is archived
-protocol_archive_url: null      # permanent identifier of the frozen protocol
+protocol_frozen_on: "2026-12-05"
+protocol_archive_url: "https://doi.org/10.5281/zenodo.25123495"   # Zenodo concept DOI (all versions); v1.0.1 = 10.5281/zenodo.25123496
 
 sources:
   chembl:
